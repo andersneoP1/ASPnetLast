@@ -1,4 +1,5 @@
-﻿using AutoMapper;
+using Asp.Versioning;
+using AutoMapper;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -8,6 +9,7 @@ using DevShop.Models;
 namespace DevShop.Controllers.Api;
 
 [ApiController]
+[ApiVersionNeutral]
 [Route("api/cart-items")]
 [Produces("application/json")]
 [Authorize(Policy = "RequireAdminRole")]

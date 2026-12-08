@@ -1,4 +1,5 @@
-﻿using System;
+using Asp.Versioning;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -14,6 +15,7 @@ using DevShop.Models;
 namespace DevShop.Controllers.Api;
 
 [ApiController]
+[ApiVersionNeutral]
 [Route("api/users")]
 [Produces("application/json")]
 [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Policy = "RequireActiveUser")]

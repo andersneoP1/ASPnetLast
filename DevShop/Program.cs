@@ -7,6 +7,8 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.RateLimiting;
+using Asp.Versioning;
+using Asp.Versioning.ApiExplorer;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
@@ -34,17 +36,23 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
 builder.Services.AddRazorPages();
 
-// 2. Swagger / OpenAPI с поддержкой JWT Bearer и динамических замочков
+// 2. Версионирование REST API и отдельные документы OpenAPI для каждой версии
+builder.Services.AddProblemDetails();
+builder.Services
+    .AddApiVersioning(options =>
+    {
+        options.DefaultApiVersion = new ApiVersion(1, 0);
+        options.AssumeDefaultVersionWhenUnspecified = false;
+        options.ReportApiVersions = true;
+        options.ApiVersionReader = new QueryStringApiVersionReader("api-version");
+    })
+    .AddMvc()
+    .AddApiExplorer(options => options.GroupNameFormat = "'v'VVV");
+
 builder.Services.AddEndpointsApiExplorer();
+builder.Services.ConfigureOptions<ConfigureVersionedSwagger>();
 builder.Services.AddSwaggerGen(options =>
 {
-    options.SwaggerDoc("v1", new OpenApiInfo
-    {
-        Title = "DevShop REST API",
-        Version = "v1",
-        Description = "ASP.NET Core 8.0 Web API интернет-магазина оборудования разработчика с JWT, Policy-based авторизацией, CORS и Rate Limiting"
-    });
-
     options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
         Description = "Вставьте JWT access-токен, полученный при входе.",
@@ -55,6 +63,7 @@ builder.Services.AddSwaggerGen(options =>
 
     // Динамический замочек только для [Authorize] методов
     options.OperationFilter<AuthorizeCheckOperationFilter>();
+    options.OperationFilter<ApiVersionDropdownOperationFilter>();
 });
 
 // 3. AutoMapper
@@ -489,7 +498,13 @@ app.Use((context, next) =>
 app.UseSwagger();
 app.UseSwaggerUI(c =>
 {
-    c.SwaggerEndpoint("/swagger/v1/swagger.json", "DevShop API v1");
+    var versions = app.Services.GetRequiredService<IApiVersionDescriptionProvider>();
+    foreach (var version in versions.ApiVersionDescriptions)
+    {
+        c.SwaggerEndpoint($"{version.GroupName}/swagger.json", $"DevShop API {version.ApiVersion}");
+    }
+
+    c.EnableDeepLinking();
     c.RoutePrefix = "swagger";
 });
 

@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+using Asp.Versioning;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -13,6 +14,7 @@ namespace DevShop.Controllers.Api;
 /// Тонкий API контроллер для категорий.
 /// </summary>
 [ApiController]
+[ApiVersionNeutral]
 [Route("api/categories")]
 [Produces("application/json")]
 [Authorize(Policy = "RequireAdminRole")]

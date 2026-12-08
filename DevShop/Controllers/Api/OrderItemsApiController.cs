@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Asp.Versioning;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using DevShop.DTOs;
@@ -7,6 +8,7 @@ using DevShop.Models;
 namespace DevShop.Controllers.Api;
 
 [ApiController]
+[ApiVersionNeutral]
 [Route("api/order-items")]
 [Produces("application/json")]
 [Authorize(Policy = "RequireAdminRole")]

@@ -1,4 +1,5 @@
-﻿using System;
+using Asp.Versioning;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Claims;
@@ -15,6 +16,7 @@ using DevShop.Models;
 namespace DevShop.Controllers.Api;
 
 [ApiController]
+[ApiVersionNeutral]
 [Route("api/carts")]
 [Produces("application/json")]
 [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Policy = "RequireActiveUser")]

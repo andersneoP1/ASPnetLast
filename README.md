@@ -1,5 +1,19 @@
-# Практическая работа №11
-## JWT-аутентификация, Policy-Based авторизация, CORS, Rate Limiting, AutoMapper и клиентский фронтенд на React в ASP.NET Core 8.0
+# Практическая работа №12. Версионирование REST API
+
+Обе версии каталога реализованы в существующем `ProductsApiController` на ASP.NET Core 8.0. Версия передаётся параметром `api-version`. В ответах каталога заголовок `api-supported-versions` содержит `1.0, 2.0`.
+
+| Запрос | Результат |
+|---|---|
+| `GET /api/products/1?api-version=1.0` | `200 OK`, плоский объект с полями `id`, `productName`, `productPrice`, `categoryId` и другими |
+| `GET /api/products/1?api-version=2.0` | `200 OK`, блоки `product` с вложенной `category`, `pricing` с валютой `RUB` и `availability` с остатком |
+| `GET /api/products/1` | `400 Bad Request`, версия не указана |
+| `GET /api/products/1?api-version=9.0` | `400 Bad Request`, версия не поддерживается |
+
+`GET /api/products` и операции `POST`, `PUT`, `PATCH`, `DELETE` каталога доступны в обеих версиях и используют общие реализации. После `POST` заголовок `Location` включает версию запроса. Для записи требуется JWT администратора. Регистрация и вход доступны по `/api/auth/register` и `/api/auth/login` без параметра версии.
+
+Запустите проект командой `dotnet run --project DevShop/DevShop.csproj` и откройте [Swagger UI](http://localhost:5214/swagger/index.html). Выберите **DevShop API 1.0** или **DevShop API 2.0** в **Select a definition**, затем откройте **ProductsApi → GET /api/products/{id}**, нажмите **Try it out**, введите `id = 1` и нажмите **Execute**. Поле `api-version` заполняется из выбранного документа. ApiExplorer распределяет две реализации GET по разным документам Swagger, сохраняя проверку конфликтов внутри каждого документа.
+
+## Практическая работа №11. Аутентификация и авторизация
 
 Полноценное веб-приложение интернет-магазина оборудования разработчика **DevHub Gear** на платформе **ASP.NET Core 8.0** со слоистой архитектурой (*Controllers / Services / Repositories / AutoMapper / EF Core*), расширенное комплексной системой безопасности: **JWT Bearer аутентификацией**, **Role-Based** и **Resource-Based политиками авторизации**, **CORS**, защитой от перебора через **Rate Limiting**, селективной документацией **Swagger/OpenAPI**, набором из 26 тестов на **xUnit** и отдельным клиентским приложением на **React (Vite + TypeScript)**.
 

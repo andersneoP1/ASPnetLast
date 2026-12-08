@@ -30,7 +30,7 @@ namespace DevShop.Tests
         public async Task GetPublicProducts_Returns200AndExposedXTotalCountHeader()
         {
             // Act
-            using var request = new HttpRequestMessage(HttpMethod.Get, "/api/products?page=1&pageSize=5");
+            using var request = new HttpRequestMessage(HttpMethod.Get, "/api/products?api-version=1.0&page=1&pageSize=5");
             request.Headers.Add("Origin", FrontendOrigin);
             using var response = await _client.SendAsync(request);
 
@@ -38,6 +38,61 @@ namespace DevShop.Tests
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
             Assert.Single(response.Headers.GetValues("X-Total-Count"));
             Assert.Contains("X-Total-Count", response.Headers.GetValues("Access-Control-Expose-Headers"));
+        }
+
+        [Theory]
+        [InlineData("1.0")]
+        [InlineData("2.0")]
+        public async Task GetProductById_ReturnsContractForRequestedVersion(string version)
+        {
+            using var response = await _client.GetAsync($"/api/products/1?api-version={version}");
+            response.EnsureSuccessStatusCode();
+            Assert.Equal("1.0, 2.0", Assert.Single(response.Headers.GetValues("api-supported-versions")));
+            using var product = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+            var root = product.RootElement;
+
+            if (version == "1.0")
+            {
+                Assert.Equal(1, root.GetProperty("id").GetInt32());
+                Assert.True(root.TryGetProperty("productPrice", out _));
+                Assert.False(root.TryGetProperty("pricing", out _));
+            }
+            else
+            {
+                Assert.Equal(1, root.GetProperty("product").GetProperty("id").GetInt32());
+                Assert.True(root.GetProperty("product").GetProperty("category").TryGetProperty("name", out _));
+                Assert.Equal("RUB", root.GetProperty("pricing").GetProperty("currency").GetString());
+                Assert.True(root.GetProperty("availability").GetProperty("inStock").GetBoolean());
+                Assert.False(root.TryGetProperty("productPrice", out _));
+            }
+        }
+
+        [Theory]
+        [InlineData("", "#unspecified")]
+        [InlineData("?api-version=9.0", "#unsupported")]
+        public async Task GetProductById_RejectsMissingOrUnsupportedVersion(string query, string problemType)
+        {
+            using var response = await _client.GetAsync($"/api/products/1{query}");
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+            using var problem = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+            Assert.EndsWith(problemType, problem.RootElement.GetProperty("type").GetString());
+        }
+
+        [Theory]
+        [InlineData("v1", "1.0", "ProductReadDto")]
+        [InlineData("v2", "2.0", "ProductDetailsV2Dto")]
+        public async Task Swagger_DocumentsProductContractAndVersionDropdown(string group, string version, string schemaName)
+        {
+            using var swagger = JsonDocument.Parse(await _client.GetStringAsync($"/swagger/{group}/swagger.json"));
+            var paths = swagger.RootElement.GetProperty("paths");
+            var operation = paths.GetProperty("/api/products/{id}").GetProperty("get");
+            var versionParameter = Assert.Single(operation.GetProperty("parameters").EnumerateArray(),
+                parameter => parameter.GetProperty("name").GetString() == "api-version");
+            Assert.True(versionParameter.GetProperty("required").GetBoolean());
+            Assert.Equal(version, Assert.Single(versionParameter.GetProperty("schema").GetProperty("enum").EnumerateArray()).GetString());
+            Assert.Equal($"#/components/schemas/{schemaName}", operation.GetProperty("responses").GetProperty("200")
+                .GetProperty("content").GetProperty("application/json").GetProperty("schema").GetProperty("$ref").GetString());
+            Assert.False(paths.GetProperty("/api/auth/login").GetProperty("post").TryGetProperty("parameters", out _));
         }
 
         [Theory]

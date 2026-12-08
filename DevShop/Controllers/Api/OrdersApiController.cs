@@ -1,4 +1,5 @@
-﻿using System;
+using Asp.Versioning;
+using System;
 using System.Collections.Generic;
 using System.Security.Claims;
 using System.Threading.Tasks;
@@ -18,6 +19,7 @@ namespace DevShop.Controllers.Api;
 /// API контроллер для оформления и управления заказами с защитой JWT и Resource-based policy.
 /// </summary>
 [ApiController]
+[ApiVersionNeutral]
 [Route("api/orders")]
 [Produces("application/json")]
 [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Policy = "RequireActiveUser")]

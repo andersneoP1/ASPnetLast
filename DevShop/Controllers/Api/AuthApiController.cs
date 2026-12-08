@@ -1,4 +1,5 @@
-﻿using System;
+using Asp.Versioning;
+using System;
 using System.Security.Claims;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -13,6 +14,7 @@ using DevShop.Services;
 namespace DevShop.Controllers.Api
 {
     [ApiController]
+    [ApiVersionNeutral]
     [Route("api/auth")]
     [Produces("application/json")]
     public class AuthApiController : ControllerBase

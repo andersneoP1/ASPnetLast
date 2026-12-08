@@ -192,7 +192,7 @@ export default function App() {
   // ТЕСТ 6: CORS и чтение кастомного заголовка X-Total-Count
   const testCorsExposedHeader = async () => {
     try {
-      const res = await fetch(`${apiUrl}/api/products?page=1&pageSize=3`);
+      const res = await fetch(`${apiUrl}/api/products?api-version=1.0&page=1&pageSize=3`);
       const data = await res.json().catch(() => ({}));
       const totalCountHeader = res.headers.get('X-Total-Count');
 
@@ -374,7 +374,7 @@ export default function App() {
               <div className="test-item">
                 <div className="test-info">
                   <div className="test-title">Тест 6: CORS + Exposed Header X-Total-Count</div>
-                  <div className="test-desc">GET /api/products с чтением заголовка X-Total-Count</div>
+                  <div className="test-desc">GET /api/products?api-version=1.0 с чтением заголовка X-Total-Count</div>
                   {isLocal && <a className="test-desc cors-origin-link" href={demoUrl.href} target="_blank" rel="noreferrer">
                     {window.location.hostname === 'localhost' ? 'Открыть origin для проверки отказа' : 'Открыть разрешённый origin'}
                   </a>}
